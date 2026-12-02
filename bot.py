@@ -4,6 +4,23 @@ import asyncio
 import hashlib
 import discord
 from dotenv import load_dotenv
+import time   # أضفها مع باقي الـ import فوق
+
+async def countdown(channel, prayer):
+    total = IQAMA_MINUTES.get(prayer, DEFAULT_IQAMA)
+    wait = max(0, total - REMIND_BEFORE)
+    left = total - wait
+    target = time.time() + wait * 60
+    print(f"صلاة {prayer}: سينتظر {wait} دقيقة")
+    try:
+        while time.time() < target:
+            await asyncio.sleep(5)
+        await channel.send(
+            f"{MENTION} ⏳ باقي **{left}** دقائق على إقامة صلاة {prayer}",
+            allowed_mentions=discord.AllowedMentions(everyone=True),
+        )
+    except discord.HTTPException as e:
+        print("خطأ في التذكير:", e)
 
 BAD_HASHES = {
     h.strip().lower()
