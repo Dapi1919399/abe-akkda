@@ -22,7 +22,7 @@ LOG_CHANNEL_ID = os.getenv("LOG_CHANNEL_ID")
 PRAYER_CHANNEL_ID = int(os.getenv("PRAYER_CHANNEL_ID", 0))  # روم تذكير-الصلاة
 ZMN_BOT_ID = int(os.getenv("ZMN_BOT_ID", 0))                # آيدي بوت ZMN
 IQAMA_AFTER = 15          # الدقائق من رسالة ZMN إلى الإقامة
-REMINDERS = [10, 5, 1]    # يرسل لما يتبقى كذا دقيقة
+
 
 ALLOWED = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 
@@ -55,21 +55,16 @@ def get_text(message):
     return "\n".join(parts)
 
 
+MENTION = "@everyone"
+
 async def countdown(channel, prayer):
     try:
-        elapsed = 0
-        for left in sorted(REMINDERS, reverse=True):
-            target = IQAMA_AFTER - left
-            if target > elapsed:
-                await asyncio.sleep((target - elapsed) * 60)
-                elapsed = target
-            await channel.send(f"⏳ باقي **{left}** دقائق على إقامة صلاة {prayer}")
-        if IQAMA_AFTER > elapsed:
-            await asyncio.sleep((IQAMA_AFTER - elapsed) * 60)
-        await channel.send(f"🕌 حان الآن موعد إقامة صلاة {prayer}")
+        await channel.send(
+            f"{MENTION} ⏳ باقي **{IQAMA_AFTER}** دقيقة على إقامة صلاة {prayer}",
+            allowed_mentions=discord.AllowedMentions(everyone=True),
+        )
     except discord.HTTPException as e:
         print("خطأ في التذكير:", e)
-
 
 @client.event
 async def on_ready():
