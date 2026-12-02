@@ -69,6 +69,7 @@ MENTION = "@everyone"
 async def countdown(channel, prayer):
     total = IQAMA_MINUTES.get(prayer, DEFAULT_IQAMA)
     wait = max(0, total - REMIND_BEFORE)
+    print(f"صلاة {prayer}: سينتظر {wait} دقيقة")
     try:
         await asyncio.sleep(wait * 60)
         left = total - wait
@@ -86,13 +87,17 @@ async def on_ready():
 
 @client.event
 async def on_message(message):
-    # تذكير الصلاة: لازم قبل فلتر البوتات
+    if message.channel.id == PRAYER_CHANNEL_ID:
+        print("رسالة في الروم من:", message.author.id, "| ZMN_ID:", ZMN_BOT_ID)
+
     if (
         message.guild
         and message.channel.id == PRAYER_CHANNEL_ID
         and message.author.id == ZMN_BOT_ID
     ):
-        m = re.search(r"حان الآن وقت صلاة\s+(\S+)", get_text(message))
+        text = get_text(message)
+        m = re.search(r"حان\s+(?:ال[آا]ن\s+)?وقت\s+صلاة\s+([\u0621-\u064A]+)", text)
+        print("ZMN:", repr(text), "| MATCH:", m.group(1) if m else None)
         if m:
             asyncio.create_task(countdown(message.channel, m.group(1)))
         return
