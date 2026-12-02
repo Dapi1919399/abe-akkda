@@ -29,7 +29,9 @@ IQAMA_MINUTES = {
     "المغرب": 8,
     "العشاء": 15,
 }
-DEFAULT_IQAMA = 15   # لأي اسم ثاني ما هو في القائمة (مثل الجمعة)
+DEFAULT_IQAMA = 15
+
+REMIND_BEFORE = 5   # يرسل التذكير لما يتبقى كذا دقيقة على الإقامة
 
 ALLOWED = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 
@@ -65,10 +67,13 @@ def get_text(message):
 MENTION = "@everyone"
 
 async def countdown(channel, prayer):
-    minutes = IQAMA_MINUTES.get(prayer, DEFAULT_IQAMA)
+    total = IQAMA_MINUTES.get(prayer, DEFAULT_IQAMA)
+    wait = max(0, total - REMIND_BEFORE)
     try:
+        await asyncio.sleep(wait * 60)
+        left = total - wait
         await channel.send(
-            f"{MENTION} ⏳ باقي **{minutes}** دقيقة على إقامة صلاة {prayer}",
+            f"{MENTION} ⏳ باقي **{left}** دقائق على إقامة صلاة {prayer}",
             allowed_mentions=discord.AllowedMentions(everyone=True),
         )
     except discord.HTTPException as e:
