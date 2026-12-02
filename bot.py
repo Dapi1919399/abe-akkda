@@ -21,8 +21,15 @@ LOG_CHANNEL_ID = os.getenv("LOG_CHANNEL_ID")
 # ---- إعدادات تذكير الصلاة ----
 PRAYER_CHANNEL_ID = int(os.getenv("PRAYER_CHANNEL_ID", 0))  # روم تذكير-الصلاة
 ZMN_BOT_ID = int(os.getenv("ZMN_BOT_ID", 0))                # آيدي بوت ZMN
-IQAMA_AFTER = 15          # الدقائق من رسالة ZMN إلى الإقامة
-
+# الدقائق من رسالة ZMN إلى الإقامة لكل صلاة
+IQAMA_MINUTES = {
+    "الفجر": 20,
+    "الظهر": 15,
+    "العصر": 15,
+    "المغرب": 8,
+    "العشاء": 15,
+}
+DEFAULT_IQAMA = 15   # لأي اسم ثاني ما هو في القائمة (مثل الجمعة)
 
 ALLOWED = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 
@@ -58,9 +65,10 @@ def get_text(message):
 MENTION = "@everyone"
 
 async def countdown(channel, prayer):
+    minutes = IQAMA_MINUTES.get(prayer, DEFAULT_IQAMA)
     try:
         await channel.send(
-            f"{MENTION} ⏳ باقي **{IQAMA_AFTER}** دقيقة على إقامة صلاة {prayer}",
+            f"{MENTION} ⏳ باقي **{minutes}** دقيقة على إقامة صلاة {prayer}",
             allowed_mentions=discord.AllowedMentions(everyone=True),
         )
     except discord.HTTPException as e:
