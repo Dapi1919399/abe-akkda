@@ -1,4 +1,6 @@
 import os
+import re
+import asyncio
 import hashlib
 import discord
 from dotenv import load_dotenv
@@ -15,6 +17,12 @@ load_dotenv()
 
 TOKEN = os.getenv("DISCORD_TOKEN")
 LOG_CHANNEL_ID = os.getenv("LOG_CHANNEL_ID")
+
+# ---- إعدادات تذكير الصلاة ----
+PRAYER_CHANNEL_ID = int(os.getenv("PRAYER_CHANNEL_ID", 0))  # روم تذكير-الصلاة
+ZMN_BOT_ID = int(os.getenv("ZMN_BOT_ID", 0))                # آيدي بوت ZMN
+IQAMA_AFTER = 15          # الدقائق من رسالة ZMN إلى الإقامة
+REMINDERS = [10, 5, 1]    # يرسل لما يتبقى كذا دقيقة
 
 ALLOWED = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 
@@ -39,6 +47,30 @@ async def send_log(guild, text):
             pass
 
 
+def get_text(message):
+    parts = [message.content or ""]
+    for e in message.embeds:
+        parts += [e.title or "", e.description or ""]
+        parts += [f"{f.name} {f.value}" for f in e.fields]
+    return "\n".join(parts)
+
+
+async def countdown(channel, prayer):
+    try:
+        elapsed = 0
+        for left in sorted(REMINDERS, reverse=True):
+            target = IQAMA_AFTER - left
+            if target > elapsed:
+                await asyncio.sleep((target - elapsed) * 60)
+                elapsed = target
+            await channel.send(f"⏳ باقي **{left}** دقائق على إقامة صلاة {prayer}")
+        if IQAMA_AFTER > elapsed:
+            await asyncio.sleep((IQAMA_AFTER - elapsed) * 60)
+        await channel.send(f"🕌 حان الآن موعد إقامة صلاة {prayer}")
+    except discord.HTTPException as e:
+        print("خطأ في التذكير:", e)
+
+
 @client.event
 async def on_ready():
     print(f"Logged in as {client.user}")
@@ -46,6 +78,18 @@ async def on_ready():
 
 @client.event
 async def on_message(message):
+    # تذكير الصلاة: لازم قبل فلتر البوتات
+    if (
+        message.guild
+        and message.channel.id == PRAYER_CHANNEL_ID
+        and message.author.id == ZMN_BOT_ID
+    ):
+        m = re.search(r"حان الآن وقت صلاة\s+(\S+)", get_text(message))
+        if m:
+            asyncio.create_task(countdown(message.channel, m.group(1)))
+        return
+
+    # ---- كود الحماية (بدون تغيير) ----
     if message.author.bot or not message.guild:
         return
     if not message.attachments:
