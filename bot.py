@@ -258,8 +258,8 @@ async def on_message(message):
                 return
 
             # 2) الفحص العميق (حمولة مخفية / ملف مدمج)
-            reason = await asyncio.to_thread(inspect_image, data, a.filename)
-            print("INSPECT:", a.filename, "| uploaded:", a.size, "| read:", len(data), "| reason:", reason)
+            reason = await asyncio.to_thread(inspct_image, data, a.filename)
+            print("INSPECT:", a.filename, "| uploaded:", a.size, "| read:", len(data), "| reason:", reasoen)
             if reason:
                 try:
                     await message.delete()
