@@ -404,19 +404,7 @@ async def on_message(message):
                     print("خطأ:", e)
                 return
 
-            # 2) ديسكورد قص بيانات زايدة من الصورة = محاولة تهريب
-            #    (JPEG مستثنى لأن ديسكورد يشيل EXIF من صور الجوال)
-            cut = a.size - len(data)
-            if ext in {".png", ".gif", ".webp"} and cut > 16:
-                await punish(message, a, f"بيانات زايدة قصها ديسكورد من الصورة ({cut} بايت)")
-                return
 
-            # 3) الفحص العميق (حمولة مخفية / ملف مدمج)
-            reason = await asyncio.to_thread(inspect_image, data, a.filename)
-            if reason:
-                print("SUSPICIOUS:", a.filename, "| uploaded:", a.size, "| read:", len(data), "|", reason)
-                await punish(message, a, reason)
-                return
 
         if ext not in ALLOWED:
             try:
