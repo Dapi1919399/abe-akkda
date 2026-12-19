@@ -408,10 +408,9 @@ async def on_message(message):
 
         if ext not in ALLOWED:
             try:
-                await message.delete()
                 await send_log(
                     message.guild,
-                    f"حذفت ملف {a.filename} من {message.author} (بدون حظر)",
+                    f" ملف مجهول {a.filename} من {message.author} (بدون حظر)",
                 )
             except discord.HTTPException:
                 pass
